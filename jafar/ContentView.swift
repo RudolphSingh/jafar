@@ -1,24 +1,45 @@
+// ContentView.swift
 //
-//  ContentView.swift
-//  jafar
-//
-//  Created by Rudolph Singh on 3/8/26.
-//
+// Root view — shows LoginView if not authenticated, otherwise the tab bar.
 
 import SwiftUI
 
 struct ContentView: View {
+
+    @EnvironmentObject var vm: AppViewModel
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        if !vm.auth.isAuthenticated {
+            LoginView()
+        } else {
+            TabView {
+                NavigationStack {
+                    BookingConfigView()
+                }
+                .tabItem {
+                    Label("Configure", systemImage: "slider.horizontal.3")
+                }
+
+                NavigationStack {
+                    StatusView()
+                }
+                .tabItem {
+                    Label("Status", systemImage: "bolt.fill")
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Sign Out", role: .destructive) {
+                        vm.logout()
+                    }
+                    .font(.footnote)
+                }
+            }
         }
-        .padding()
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(AppViewModel())
 }
